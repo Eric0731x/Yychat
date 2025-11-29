@@ -1,12 +1,14 @@
 package com.yychat.control;
 
+import com.yychat.model.Message;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Date;
-import com.yychat.model.Message;
 
 public class DBUtil {
 	 public static String db_url = "jdbc:mysql://127.0.0.1:3306/yychat2022x?useUnicode=true&characterEncoding=utf-8";
@@ -15,14 +17,14 @@ public class DBUtil {
 	 public static Connection conn=getConnection();
 	    // 获取数据库连接
 	 public static Connection getConnection() {
-		 Connection conn = null;
+		 Connection localConn = null;
 	     try {
-	    	 Class.forName("com.mysql.jdbc.Driver");
-	         conn = DriverManager.getConnection(db_url, db_username, db_password);
+	 	 	 Class.forName("com.mysql.jdbc.Driver");
+	         localConn = DriverManager.getConnection(db_url, db_username, db_password);
 	        } catch (ClassNotFoundException | SQLException e) {
-	            e.printStackTrace();
+	            System.err.println(e.getMessage());
 	        }
-	      return conn;
+	      return localConn;
 	 }
 	 
 	 public static void saveMessage(Message mess) {
@@ -37,7 +39,7 @@ public class DBUtil {
 			psmt.setTimestamp(4, new java.sql.Timestamp(sendTime.getTime()));
 			psmt.execute();
 		}catch(SQLException e) {
-			e.printStackTrace();
+			System.err.println(e.getMessage());
 		}
 	}
 	 
@@ -51,7 +53,7 @@ public class DBUtil {
 			 ResultSet rs=psmt.executeQuery();
 			 seekSuccess=rs.next();
 		 }catch(SQLException e) {
-			 e.printStackTrace();
+			 System.err.println(e.getMessage());
 		 }
 		return seekSuccess;
 	 }
@@ -63,10 +65,10 @@ public class DBUtil {
 		 try {
 			 psmt=conn.prepareStatement(user_insert_into_str);
 			 psmt.setString(1, userName);
-			 psmt.setString(2, password);
+			 psmt.setString(2, sha256(password));
 			 count=psmt.executeUpdate();
-		 }catch(SQLException e) {
-			 e.printStackTrace();
+		 }catch(SQLException e){
+			 System.err.println(e.getMessage());
 		 }
 		 return count;
 	 }
@@ -74,21 +76,34 @@ public class DBUtil {
 	    // 用户登录验证方法
 	 public static boolean loginValidate(String userName, String password) {
 		 boolean loginSuccess = false;
-	     String user_query_str = "SELECT * FROM user WHERE username = ? AND password = ?";
-	        
-	     try (Connection conn = getConnection(); // 推荐：每次获取新连接
-	          PreparedStatement psmt = conn.prepareStatement(user_query_str)) {
-	            
+	     String user_query_str = "SELECT password FROM user WHERE username = ?";
+	     try (Connection c = getConnection();
+	          PreparedStatement psmt = c.prepareStatement(user_query_str)) {
 	          psmt.setString(1, userName);
-	          psmt.setString(2, password);
-	            
 	          ResultSet rs = psmt.executeQuery();
-	          loginSuccess = rs.next(); // 有记录即验证成功
-	            
+	          if (rs.next()) {
+	          	String stored = rs.getString(1);
+	          	String hashedInput = sha256(password);
+	          	loginSuccess = hashedInput.equals(stored) || password.equals(stored);
+	          }
 	        } catch (SQLException e) {
-	            e.printStackTrace();
+	            System.err.println(e.getMessage());
 	        }
 	     return loginSuccess;
+	 }
+
+	 private static String sha256(String input) {
+	 	 try {
+	 	 	 MessageDigest md = MessageDigest.getInstance("SHA-256");
+	 	 	 byte[] hash = md.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+	 	 	 StringBuilder sb = new StringBuilder();
+	 	 	 for (byte b : hash) {
+	 	 	 	 sb.append(String.format("%02x", b));
+	 	 	 }
+	 	 	 return sb.toString();
+	 	 } catch (NoSuchAlgorithmException e) {
+	 	 	 throw new RuntimeException(e);
+	 	 }
 	 }
 	 public static String seekAllFriend(String userName,int FriendType) {
 		String allFriend="";
@@ -105,9 +120,9 @@ public class DBUtil {
 				allFriend=allFriend+" "+rs.getString(1);
 			}
 			System.out.println(userName+" 全部好友"+allFriend);
-		}catch(SQLException e) {
-			e.printStackTrace();
-		}
+			}catch(SQLException e) {
+				System.err.println(e.getMessage());
+			}
 		return allFriend;
 	 }
 	
@@ -124,7 +139,7 @@ public class DBUtil {
 			ResultSet rs=psmt.executeQuery();
 			seekSuccess=rs.next();
 		}catch(SQLException e) {
-			e.printStackTrace();
+			 System.err.println(e.getMessage());
 		}
 		return seekSuccess;
 	}
@@ -140,7 +155,22 @@ public class DBUtil {
 			 psmt.setInt(3, friendType);
 			 count=psmt.executeUpdate();
 		 }catch(SQLException e) {
-			 e.printStackTrace();
+			 System.err.println(e.getMessage());
+		 }
+		 return count;
+	}
+
+	// 删除好友关系
+	public static int deleteFriend(String master, String slave, int friendType) {
+		 int count=0;
+		 String sql = "DELETE FROM userrelation WHERE masteruser=? AND slaveuser=? AND relationtype=?";
+		 try (PreparedStatement psmt = conn.prepareStatement(sql)) {
+		 	 psmt.setString(1, master);
+		 	 psmt.setString(2, slave);
+		 	 psmt.setInt(3, friendType);
+		 	 count = psmt.executeUpdate();
+		 } catch (SQLException e) {
+		 	 System.err.println(e.getMessage());
 		 }
 		 return count;
 	}

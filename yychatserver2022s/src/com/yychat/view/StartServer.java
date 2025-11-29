@@ -1,13 +1,13 @@
 package com.yychat.view;
+import com.yychat.control.YychatServer;
 import java.awt.*;
-import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
-import com.yychat.control.YychatServer;
+import javax.swing.*;
 
 public class StartServer extends JFrame implements ActionListener{
-	JButton jb1,jb2;
+    JButton jb1,jb2;
+    com.yychat.control.YychatServer server;
 	public StartServer() {
 		jb1=new JButton("启动服务器");
 		jb1.addActionListener(this);
@@ -25,11 +25,13 @@ public class StartServer extends JFrame implements ActionListener{
 		this.setVisible(true);
 	}
 	public static void main(String[] args) {
-		StartServer ss = new StartServer();
+		new StartServer();
 	}
 	
-	public void actionPerformed(ActionEvent arg0) {
-		if(arg0.getSource()==jb1)
-			new YychatServer();
-	}
+	@Override
+    public void actionPerformed(ActionEvent arg0) {
+        if(arg0.getSource()==jb1){
+            server = new YychatServer();
+        }
+    }
 }

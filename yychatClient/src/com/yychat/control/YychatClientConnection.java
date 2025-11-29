@@ -1,13 +1,13 @@
 package com.yychat.control;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.OutputStream;
-import java.io.ObjectOutputStream;
-import java.net.Socket;
 
 import com.yychat.model.Message;
 import com.yychat.model.MessageType;
 import com.yychat.model.User;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.OutputStream;
+import java.net.Socket;
 
 public class YychatClientConnection {
 	//Socket s;
@@ -17,7 +17,7 @@ public class YychatClientConnection {
 			s=new Socket("127.0.0.1",3456);//创建Socket对象，和服务器建立连接
 			System.out.println("客户端连接成功："+s);
 		}catch(IOException e){
-			e.printStackTrace();
+			System.err.println(e.getMessage());
 		}
 	}
 	public static boolean registerUser(User user){
@@ -31,10 +31,8 @@ public class YychatClientConnection {
 			if(mess.getMessageType().equals(MessageType.USER_REGISTER_SUCCESS)){
 				registerSuccess = true;
 			}
-		}catch(IOException e){
-			e.printStackTrace();
-		}catch(ClassNotFoundException e){
-			e.printStackTrace();
+		}catch(IOException | ClassNotFoundException e){
+			System.err.println(e.getMessage());
 		}
 		return registerSuccess;
 	}
@@ -51,10 +49,8 @@ public class YychatClientConnection {
 			}else{ 
 				s.close();
 			}
-			}catch(IOException e){
-				e.printStackTrace();
-			}catch(ClassNotFoundException e){
-				e.printStackTrace();
+			}catch(IOException | ClassNotFoundException e){
+				System.err.println(e.getMessage());
 			}
 			return mess;
 	}
@@ -73,10 +69,8 @@ public class YychatClientConnection {
 				s.close();
 			
 			}
-		}catch(IOException e){
-			e.printStackTrace();
-		}catch(ClassNotFoundException e){
-			e.printStackTrace();
+		}catch(IOException | ClassNotFoundException e){
+			System.err.println(e.getMessage());
 		}
 		return loginSuccess;
 	}

@@ -1,15 +1,14 @@
 package com.yychat.view;
+import com.yychat.control.YychatClientConnection;
+import com.yychat.model.*;
 import java.awt.*;
 import java.awt.event.*;
-import com.yychat.model.*;
-import javax.swing.*;
 import java.io.*;
-import java.util.HashMap;
-import com.yychat.control.YychatClientConnection;
 import java.net.Socket;
+import javax.swing.*;
 
 public class ClientLogin extends JFrame implements ActionListener{
-	public static HashMap hmFriendList = new HashMap<String,FriendList>();
+    public static java.util.HashMap<String,FriendList> hmFriendList = new java.util.HashMap<>();
 	JLabel jl;//定义标签组件
 	JButton jb1,jb2,jb3;
 	JPanel jp;
@@ -51,9 +50,9 @@ public class ClientLogin extends JFrame implements ActionListener{
 		jb1=new JButton(new ImageIcon("images/login.gif"));//图片按钮
 		
 		jb2=new JButton(new ImageIcon("images/register.gif"));
-		jb2.addActionListener(this);
+    jb2.addActionListener(e->actionPerformed(e));
 		jb3=new JButton(new ImageIcon("images/cancel.jpg"));
-		jb1.addActionListener(this);
+    jb1.addActionListener(e->actionPerformed(e));
 		jp=new JPanel();//创建面板对象
 		jp.add(jb1);//在JPanel面板中添加按钮
 		jp.add(jb2);//默认FlowLayout流式布局
@@ -71,12 +70,13 @@ public class ClientLogin extends JFrame implements ActionListener{
 	}
 	
 	
-	public static void main(String[] args){ 
-		ClientLogin cl = new ClientLogin();//创建窗体对象
+    public static void main(String[] args){ 
+        new ClientLogin();//创建窗体对象
 		// TODO Auto-generated method stub
 
 	}
-	public void actionPerformed(ActionEvent arg0){
+    @Override
+    public void actionPerformed(ActionEvent arg0){
 		String name = jtf.getText();
 		String password = new String(jpf.getPassword());
 		User user = new User();
@@ -118,7 +118,7 @@ public class ClientLogin extends JFrame implements ActionListener{
 					oos = new ObjectOutputStream(YychatClientConnection.s.getOutputStream());
 					oos.writeObject(mess);
 				}catch(IOException e){
-					e.printStackTrace();
+					System.err.println(e.getMessage());
 				}
 				mess.setMessageType(MessageType.NEW_ONLINE_TO_ALL_FRIEND);
 				sendMessage(YychatClientConnection.s,mess);
@@ -136,7 +136,7 @@ public class ClientLogin extends JFrame implements ActionListener{
 			oos = new ObjectOutputStream(s.getOutputStream());
 			oos.writeObject(mess);
 		}catch(IOException e){
-			e.printStackTrace();
+			System.err.println(e.getMessage());
 		}
 	}
 }

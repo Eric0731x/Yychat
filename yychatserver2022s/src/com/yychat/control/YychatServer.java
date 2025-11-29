@@ -1,12 +1,11 @@
 package com.yychat.control;
+import com.yychat.model.*;
 import java.io.*;
 import java.net.*;
-import com.yychat.model.*;
 import java.util.HashMap;
-import java.sql.*;
 
 public class YychatServer {
-	public static HashMap hmSocket = new HashMap<String,Socket>();
+    public static java.util.HashMap<String,Socket> hmSocket = new java.util.HashMap<>();
 	ServerSocket ss; 
 	Socket s;
 	public YychatServer() {
@@ -44,9 +43,9 @@ public class YychatServer {
                     psmt.setString(2, password);
                     ResultSet rs = psmt.executeQuery();
                     loginSuccess = rs.next(); // 如果有记录，说明验证成功
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                } 
+					} catch (SQLException e) {
+						System.err.println(e.getMessage());
+					} 
 	*/
 				//boolean loginSuccess=DBUtil.loginValidate(userName,password);
 				//创建对象输出流对象
@@ -94,10 +93,10 @@ public class YychatServer {
 			
 		}
 		catch(IOException e) {
-			e.printStackTrace();
+			System.err.println(e.getMessage());
 		}
 		catch(ClassNotFoundException e) {
-			e.printStackTrace();
+			System.err.println(e.getMessage());
 		}
 	}
 }
